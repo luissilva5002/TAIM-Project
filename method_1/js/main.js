@@ -1,6 +1,6 @@
 // Entry point: wires the modules together.
 // THREE and lucide are globals loaded from CDN <script> tags in index.html.
-
+import { initRemoteControls } from './input/remoteControls.js';
 import { initScene, resizeScene } from './scene/setup.js';
 import { initTeleportVisualizers } from './teleport/visualizers.js';
 import { initPcControls } from './input/pcControls.js';
@@ -17,6 +17,7 @@ initSpeedOverlay();
 initPcControls();
 initCompanionControls();
 initPanels();
+initRemoteControls();
 
 window.addEventListener('resize', () => {
   resizeScene();
