@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Socket, SocketException;
 
 import 'package:flutter/foundation.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -29,14 +30,14 @@ class SandboxState {
   final int air;
 
   factory SandboxState.fromJson(Map<String, dynamic> j) => SandboxState(
-        mode: j['mode'] == 'AIR' ? 'AIR' : 'GROUND',
-        depth: (j['depth'] as num?)?.toDouble() ?? 15,
-        valid: j['valid'] as bool? ?? true,
-        teleporting: j['teleporting'] as bool? ?? false,
-        total: (j['total'] as num?)?.toInt() ?? 0,
-        ground: (j['ground'] as num?)?.toInt() ?? 0,
-        air: (j['air'] as num?)?.toInt() ?? 0,
-      );
+    mode: j['mode'] == 'AIR' ? 'AIR' : 'GROUND',
+    depth: (j['depth'] as num?)?.toDouble() ?? 15,
+    valid: j['valid'] as bool? ?? true,
+    teleporting: j['teleporting'] as bool? ?? false,
+    total: (j['total'] as num?)?.toInt() ?? 0,
+    ground: (j['ground'] as num?)?.toInt() ?? 0,
+    air: (j['air'] as num?)?.toInt() ?? 0,
+  );
 }
 
 /// WebSocket link to the relay in server.js (role=phone).
@@ -46,6 +47,12 @@ class SandboxState {
 ///   {type:'DEPTH', value}  {type:'MODE', mode}  {type:'TELEPORT'}
 /// Browser -> phone:
 ///   {type:'STATE', ...}  {type:'PEERS', phones, displays}
+///
+/// Address formats accepted:
+///   10.0.2.2                       -> ws://10.0.2.2:8080
+///   192.168.1.20:8080              -> ws://192.168.1.20:8080
+///   localhost:8080                 -> ws://localhost:8080 (USB: adb reverse)
+///   la-laptop.tail1234.ts.net      -> wss://la-laptop.tail1234.ts.net  (tailscale serve)
 class RelayClient extends ChangeNotifier {
   static const _prefsKey = 'relay_host';
   static const depthMin = 3.0;
@@ -53,10 +60,12 @@ class RelayClient extends ChangeNotifier {
   static const _sendInterval = Duration(milliseconds: 33);
   static const _gyroGain = 1.0;
   static const _connectTimeout = Duration(seconds: 5);
+  static const _probeTimeout = Duration(seconds: 3);
 
   LinkStatus status = LinkStatus.disconnected;
   bool wantsConnection = false;
   String host = '';
+  bool secure = false;
   String? error;
   int displays = 0;
   SandboxState remote = const SandboxState();
@@ -80,15 +89,27 @@ class RelayClient extends ChangeNotifier {
   double _gyroYaw = 0, _gyroPitch = 0;
   DateTime? _lastGyro;
 
-  /// Turns whatever the user typed into a clean "host:port", or null if invalid.
-  /// Accepts "10.0.2.2", "192.168.1.20:8080", "ws://pc:8080/", "http://pc:8080/x".
+  static String _stripScheme(String input) =>
+      input.trim().replaceFirst(RegExp(r'^[a-zA-Z]+://'), '');
+
+  /// True for https:// / wss:// input, or a *.ts.net name without an explicit
+  /// port (what `tailscale serve` exposes on 443).
+  static bool wantsTls(String input) {
+    final t = input.trim().toLowerCase();
+    if (t.startsWith('https://') || t.startsWith('wss://')) return true;
+    var h = _stripScheme(t);
+    final slash = h.indexOf('/');
+    if (slash >= 0) h = h.substring(0, slash);
+    return h.endsWith('.ts.net');
+  }
+
+  /// Turns whatever the user typed into a clean "host[:port]", or null if invalid.
   static String? normalizeHost(String input) {
-    var h = input.trim();
-    h = h.replaceFirst(RegExp(r'^[a-zA-Z]+://'), '');
+    var h = _stripScheme(input);
     final slash = h.indexOf('/');
     if (slash >= 0) h = h.substring(0, slash);
     if (h.isEmpty) return null;
-    if (!h.contains(':')) h = '$h:8080';
+    if (!h.contains(':') && !wantsTls(input)) h = '$h:8080';
     final uri = Uri.tryParse('ws://$h');
     if (uri == null || uri.host.isEmpty) return null;
     if (uri.hasPort && (uri.port <= 0 || uri.port > 65535)) return null;
@@ -114,17 +135,18 @@ class RelayClient extends ChangeNotifier {
     }
   }
 
-  /// Returns immediately after switching the UI to "connecting"; the actual
-  /// socket work and retries continue in the background.
+  /// Returns after switching the UI to "connecting"; the actual socket work
+  /// and retries continue in the background.
   Future<void> connect(String hostPort) async {
     final h = normalizeHost(hostPort);
     if (h == null) return;
     host = h;
+    secure = wantsTls(hostPort);
     wantsConnection = true;
     error = null;
     status = LinkStatus.connecting;
     notifyListeners(); // switch to the controller screen right away
-    unawaited(_saveHost(h));
+    unawaited(_saveHost(hostPort.trim()));
     await _open();
   }
 
@@ -138,6 +160,32 @@ class RelayClient extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Plain TCP probe used only after a failed WebSocket attempt, to learn WHY it
+  /// failed. Returns a short human-readable reason.
+  ///   "Connection refused"        -> reached the PC, nothing listening on that port
+  ///   "No route to host" / "Network is unreachable" -> phone cannot route there
+  ///   "TCP timed out"             -> packets silently dropped (firewall / AP isolation / app network block)
+  ///   "TCP ok, WebSocket failed"  -> port is open but the relay did not answer /ws
+  Future<String?> _probe() async {
+    if (secure) return null;
+    final i = host.lastIndexOf(':');
+    final h = i > 0 ? host.substring(0, i) : host;
+    final p = i > 0 ? (int.tryParse(host.substring(i + 1)) ?? 8080) : 8080;
+    try {
+      final s = await Socket.connect(h, p, timeout: _probeTimeout);
+      s.destroy();
+      return 'TCP ok, WebSocket failed';
+    } on SocketException catch (e) {
+      final os = e.osError;
+      final msg = (os?.message.isNotEmpty ?? false) ? os!.message : e.message;
+      return os != null ? '$msg (errno ${os.errorCode})' : msg;
+    } on TimeoutException {
+      return 'TCP timed out (packets dropped)';
+    } catch (e) {
+      return '$e';
+    }
+  }
+
   Future<void> _open() async {
     final gen = ++_gen;
     _retry?.cancel();
@@ -149,7 +197,8 @@ class RelayClient extends ChangeNotifier {
 
     WebSocketChannel? channel;
     try {
-      final uri = Uri.parse('ws://$host/ws?role=phone');
+      final scheme = secure ? 'wss' : 'ws';
+      final uri = Uri.parse('$scheme://$host/ws?role=phone');
       debugPrint('[relay] connecting to $uri');
       channel = WebSocketChannel.connect(uri);
       await channel.ready.timeout(_connectTimeout);
@@ -182,10 +231,16 @@ class RelayClient extends ChangeNotifier {
         unawaited(channel.sink.close().catchError((_) {}));
       }
       if (gen != _gen) return;
+
+      final why = await _probe();
+      debugPrint('[relay] probe: $why');
+      if (gen != _gen) return;
+
       status = LinkStatus.disconnected;
-      error = e is TimeoutException
+      final base = e is TimeoutException
           ? 'Timed out reaching $host'
           : 'Could not reach $host';
+      error = why == null ? base : '$base. $why';
       notifyListeners();
       _scheduleRetry();
       return;
