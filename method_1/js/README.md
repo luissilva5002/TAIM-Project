@@ -11,28 +11,45 @@ Folders used below:
 
 ## 1. QUICK START (every time)
 
-1. Phone: turn the hotspot ON. Turn Tailscale OFF on the phone.
-2. PC: connect to the phone's hotspot.
-3. VS Code, Terminal 1 (server). Open folder method_1, then run:
+1. **Phone:** Turn the hotspot **ON**. Turn Tailscale **OFF** on the phone.
+2. **PC:** Connect to the phone's hotspot. (On Linux, if Tailscale is active with an exit node, run `sudo tailscale down` so it doesn't block local hotspot traffic).
+3. **VS Code, Terminal 1 (server):** Open folder `method_1`, then run:
 
-       cd C:\Users\Asus\Documents\feup-college\MEIC\TAIM\project\method_1
-       npm start
+**Linux:**
 
-   Leave it running. It prints addresses like:
+```bash
+   cd ~/Documents/feup/meic/2026-2027/taim/project/method_1
+   npm start
+```
 
-       PC browser:           http://localhost:8080
-       Phone app (Wi-Fi):    10.216.61.216:8080     <-- use THIS one in the app
+**Windows:**
 
-   The Wi-Fi address can CHANGE every time the hotspot reconnects. Re-read it each time.
+```powershell
+cd C:\Users\Asus\Documents\feup-college\MEIC\TAIM\project\method_1
+npm start
+```
 
-4. PC browser: open  http://localhost:8080
-   (the terminal prints "[relay] display connected")
-5. Phone: open the Teleport Companion app, type the Wi-Fi address with :8080
-   (example 10.216.61.216:8080), tap CONNECT.
-   - Terminal prints "[relay] phone connected"
-   - App header shows LINKED (NO BROWSER means the PC page is not open)
+Leave it running. It prints addresses like:
 
-Stop the server: Ctrl+C in the terminal.
+```text
+PC browser:             http://localhost:8080
+Phone app (wlp1s0):     10.72.12.216:8080      <-- use THIS one in the app (Wi-Fi on Windows)
+Phone app (tailscale0): 100.65.150.127:8080    <-- ignore this one
+```
+
+The Wi-Fi (`wlp1s0`) address can **CHANGE** every time the hotspot reconnects. Re-read it each time.
+
+4. **PC browser:** Open `http://localhost:8080`
+* The terminal prints `[relay] display connected`.
+
+
+5. **Phone:** Open the Teleport Companion app, type the Wi-Fi (`wlp1s0`) address with `:8080` (e.g., `10.72.12.216:8080`), and tap **CONNECT**.
+* The terminal prints `[relay] phone connected`.
+* The app header shows **LINKED** (`NO BROWSER` means the PC page is not open).
+
+
+
+**Stop the server:** Press `Ctrl+C` in the terminal.
 
 ------------------------------------------------------------------------
 

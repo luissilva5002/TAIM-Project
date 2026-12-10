@@ -38,3 +38,7 @@ ES modules need http (not file://):
 ## Dependency direction
 main -> (scene | teleport | input | ui | core) -> core/state + config
 Input and teleport call into ui; ui never imports input.
+
+## Quick Start
+
+On js/README.md
