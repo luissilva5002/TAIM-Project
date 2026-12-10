@@ -6,17 +6,44 @@ export const CONFIG = {
   camera: {
     fov: 75,
     near: 0.1,
-    far: 500,
-    start: { x: 0, y: 2, z: 8 },
+    far: 1400,
+    start: { x: 0, y: 1.95, z: 15 }, // standing on the park path, eye height
     pitchLimit: Math.PI / 2 - 0.1,
     mouseSensitivity: 0.004,
     padSensitivity: 0.03,
   },
 
+  // Seed for the procedural town: same seed -> same town every time you load
+  seed: 20261203,
+
+  city: {
+    roads: [-125, -75, -25, 25, 75, 125], // road centre lines (both x and z)
+    roadWidth: 10,
+    roadLength: 500,        // roads leave town and run off into the distance
+    blockCenters: [-100, -50, 0, 50, 100],
+    blockSize: 40,          // kerb to kerb
+    sidewalk: 3,
+    curbHeight: 0.15,
+    lawnTop: 0.19,
+    townEdge: 125,
+    groundSize: 1200,
+    floorHeight: 3.2,
+    podiumHeight: 4.2,      // ground-floor shops
+  },
+
+  // Special blocks (by block centre). Everything else is generated.
+  blocks: {
+    park: [0, 0],
+    landmark: [0, -50],      // glass tower straight ahead of the start
+    parking: [100, 0],
+    pitch: [-100, 0],
+  },
+
+  traffic: { carsPerRoad: 2, speedMin: 8, speedMax: 13, laneOffset: 2.2 },
+
   scene: {
-    background: 0x070b14,
-    fogDensity: 0.015,
-    groundSize: 200,
+    fogNear: 140,
+    fogFar: 560,
   },
 
   groundArc: {
@@ -33,22 +60,5 @@ export const CONFIG = {
 
   colors: { cyan: 0x00f0ff, magenta: 0xff007f, green: 0x00ff88, invalid: 0xff0000 },
 
-  pillars: [
-    // [x, y, z, w, h, d]
-    [-12, 4, -15, 3, 8, 3],
-    [15, 6, -20, 4, 12, 4],
-    [-20, 8, 10, 5, 16, 5],
-    [22, 5, 15, 3, 10, 3],
-    [0, 3, -30, 8, 6, 8],
-  ],
-
-  skyPlatforms: [
-    { pos: [0, 10, -18], size: [10, 0.8, 10] },
-    { pos: [-25, 20, -10], size: [12, 0.8, 12] },
-    { pos: [25, 30, -5], size: [10, 0.8, 10] },
-    { pos: [0, 50, 0], size: [16, 1.0, 16] },
-  ],
-
-  ringHeights: [12, 22, 35, 50],
-  starCount: 1000,
+  starCount: 1500,
 };

@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 // Gameplay / UI state (plain data)
 export const state = {
   mode: 'GROUND', // 'GROUND' | 'AIR'
+  timeOfDay: 'DAY', // 'DAY' | 'NIGHT'
   depth: CONFIG.depth.initial,
   pitch: 0,
   yaw: 0,
@@ -20,7 +21,9 @@ export const engine = {
   raycaster: null,
   container: null,
   collidableObjects: [],
-  floatRings: [],
+  animated: [],           // per-frame update functions (cars, clouds, balloons ...)
+  dayNightTargets: [],    // values switched by applyTimeOfDay()
+  sky: null, sun: null, sunDisc: null, hemi: null, ambient: null,
   starParticles: null,
   parabolaLine: null,
   airLaserRay: null,

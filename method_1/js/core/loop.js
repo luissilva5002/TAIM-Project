@@ -2,10 +2,16 @@ import { state, engine } from './state.js';
 import { updateTeleportTrajectory } from '../teleport/trajectory.js';
 import { updateAltitude } from '../ui/hud.js';
 
-export function animate() {
-  requestAnimationFrame(animate);
+let last = performance.now();
+let time = 0;
 
-  const { camera, renderer, scene, groundReticle, airGhostSphere, floatRings } = engine;
+export function animate(now = performance.now()) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  time += dt;
+
+  const { camera, renderer, scene, groundReticle, airGhostSphere } = engine;
 
   camera.quaternion.setFromEuler(new THREE.Euler(state.pitch, state.yaw, 0, 'YXZ'));
   updateAltitude();
@@ -15,7 +21,13 @@ export function animate() {
     airGhostSphere.rotation.y += 0.03;
     airGhostSphere.rotation.x += 0.01;
   }
-  floatRings.forEach((ring, i) => { ring.rotation.z += 0.01 * (i % 2 === 0 ? 1 : -1); });
+
+  // moving world: traffic, clouds, balloons, fountain
+  engine.animated.forEach((fn) => fn(dt, time));
+
+  // keep the sky and stars centred on the player so they never get closer
+  engine.sky.position.copy(camera.position);
+  engine.starParticles.position.copy(camera.position);
 
   updateTeleportTrajectory();
   renderer.render(scene, camera);
