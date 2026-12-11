@@ -18,7 +18,8 @@
         <p class="sub">3D UI teleportation study. Choose an interaction method.</p>
 
         <div class="cards">
-            <a class="card" href="methods/method_1/index.html" id="open-method-1">
+            <a class="card" href="methods/method_1/index.html" id="open-method-1" data-method="method_1">
+                <div class="tick">COMPLETED</div>
                 <div class="tag">METHOD 1</div>
                 <h2>Keyboard + Phone Companion</h2>
                 <p>Keyboard on the PC plus a phone controller (simulated on the page or the real Flutter app over the WebSocket relay).</p>
@@ -29,7 +30,8 @@
                 <span class="go">OPEN &rarr;</span>
             </a>
 
-            <a class="card" href="methods/method_2/index.html" id="open-method-2">
+            <a class="card" href="methods/method_2/index.html" id="open-method-2" data-method="method_2">
+                <div class="tick">COMPLETED</div>
                 <div class="tag">METHOD 2</div>
                 <h2>Keyboard Only</h2>
                 <p>Same scene and teleport logic, every action on the keyboard. A live Input Monitor shows key state, heading, pitch and depth.</p>
@@ -43,5 +45,14 @@
 
         <p class="foot">Inside a method: press Esc or use the MENU link (bottom-left) to return here.</p>
     </main>
+
+    <script>
+        // Green tick on a method once all its missions were completed
+        document.querySelectorAll('.card[data-method]').forEach(function (card) {
+            var done = false;
+            try { done = localStorage.getItem('teleport-sandbox:missions:' + card.dataset.method) === '1'; } catch (e) {}
+            if (done) card.classList.add('done');
+        });
+    </script>
 </body>
 </html>

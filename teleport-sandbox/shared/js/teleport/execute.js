@@ -4,12 +4,13 @@ import { hideAllIndicators } from './visualizers.js';
 import { triggerSpeedOverlay } from '../ui/speedOverlay.js';
 import { updateHUDStats, updateStatusBadge } from '../ui/hud.js';
 import { checkMarkerReached } from '../scene/markers.js';
+import { isMissionDialogOpen } from '../ui/missions.js';
 
 const BADGE_WARP = 'bg-amber-500/20 text-amber-400 border-amber-500/40';
 const BADGE_READY = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
 
 export function executeTeleport() {
-  if (state.isTeleporting || !state.isValidTarget) return;
+  if (isMissionDialogOpen() || state.isTeleporting || !state.isValidTarget) return;
 
   const { camera } = engine;
   const { durationMs, fovPeak } = CONFIG.warp;

@@ -32,3 +32,11 @@ body {
 .card ul { margin: 0; padding-left: 18px; color: #cbd5e1; font-size: .82rem; line-height: 1.7; }
 .card .go { display: inline-block; margin-top: 16px; font-family: 'Rajdhani', sans-serif; letter-spacing: .15em; color: #00f0ff; font-weight: 700; }
 .foot { margin-top: 28px; font-size: .75rem; color: #64748b; }
+
+.card { position: relative; }
+.card .tick { display: none; position: absolute; top: 16px; right: 18px; align-items: center; gap: 6px;
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; letter-spacing: .12em; font-size: .85rem; color: #00ff88; }
+.card .tick::before { content: '\2713'; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border-radius: 50%; background: #00ff88; color: #04120b; font-size: 16px; }
+.card.done { border-color: rgba(0,255,136,.55); }
+.card.done .tick { display: flex; }
