@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D UI Teleportation Sandbox - Menu</title>
+
+    <!-- Google Fonts (same as the methods) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/menu.css">
+</head>
+<body>
+    <main class="menu">
+        <h1>TELEPORT <span>SANDBOX</span></h1>
+        <p class="sub">3D UI teleportation study. Choose an interaction method.</p>
+
+        <div class="cards">
+            <a class="card" href="methods/method_1/index.html" id="open-method-1">
+                <div class="tag">METHOD 1</div>
+                <h2>Keyboard + Phone Companion</h2>
+                <p>Keyboard on the PC plus a phone controller (simulated on the page or the real Flutter app over the WebSocket relay).</p>
+                <ul>
+                    <li>Aim pad, depth slider, mode and teleport buttons</li>
+                    <li>Flutter app connects to this same server (port 8080)</li>
+                </ul>
+                <span class="go">OPEN &rarr;</span>
+            </a>
+
+            <a class="card" href="methods/method_2/index.html" id="open-method-2">
+                <div class="tag">METHOD 2</div>
+                <h2>Keyboard Only</h2>
+                <p>Same scene and teleport logic, every action on the keyboard. A live Input Monitor shows key state, heading, pitch and depth.</p>
+                <ul>
+                    <li>Arrows aim, W/S depth, Space/Enter teleport</li>
+                    <li>No phone or network needed</li>
+                </ul>
+                <span class="go">OPEN &rarr;</span>
+            </a>
+        </div>
+
+        <p class="foot">Inside a method: press Esc or use the MENU link (bottom-left) to return here.</p>
+    </main>
+</body>
+</html>
