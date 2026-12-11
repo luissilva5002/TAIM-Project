@@ -43,6 +43,7 @@ export const CONFIG = {
   // Positions are on road centre lines (flat ground), x/z in metres. Start is (0, 15).
   markers: {
     radius: 4,           // landing circle radius
+    timeLimit: 45,       // seconds per mission (timer runs only while no dialog is open)
     maxLandingHeight: 4, // camera must be this close to the ground (m) to count as landed
     list: [
       { x: 0, z: -25, mission: 'Teleport to the first marker: the road straight ahead of the park.' },
