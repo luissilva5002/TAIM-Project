@@ -1,13 +1,13 @@
-// Entry point: wires the modules together.
+// Method 2 entry: shared town + teleport core, keyboard-only controls and Input Monitor.
 // THREE and lucide are globals loaded from CDN <script> tags in index.html.
 
-import { initScene, resizeScene } from './scene/setup.js';
-import { initTeleportVisualizers } from './teleport/visualizers.js';
-import { initKeyboardControls } from './input/keyboardControls.js';
-import { initInputMonitor } from './ui/inputMonitor.js';
+import { initScene, resizeScene } from '@shared/scene/setup.js';
+import { initTeleportVisualizers } from '@shared/teleport/visualizers.js';
+import { initSpeedOverlay, resizeSpeedOverlay } from '@shared/ui/speedOverlay.js';
+import { animate, frameHooks } from '@shared/core/loop.js';
+import { initKeyboardControls, updateKeyboard, isHeld } from './input/keyboardControls.js';
+import { initInputMonitor, updateInputMonitor } from './ui/inputMonitor.js';
 import { initPanels } from './ui/panels.js';
-import { initSpeedOverlay, resizeSpeedOverlay } from './ui/speedOverlay.js';
-import { animate } from './core/loop.js';
 
 lucide.createIcons();
 
@@ -17,6 +17,8 @@ initSpeedOverlay();
 initKeyboardControls();
 initPanels();
 initInputMonitor();
+
+frameHooks.push((dt) => { updateKeyboard(dt); updateInputMonitor(isHeld); });
 
 window.addEventListener('resize', () => {
   resizeScene();

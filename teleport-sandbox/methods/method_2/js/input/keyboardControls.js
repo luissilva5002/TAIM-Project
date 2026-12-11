@@ -1,9 +1,9 @@
-import { CONFIG } from '../config.js';
-import { state } from '../core/state.js';
-import { executeTeleport } from '../teleport/execute.js';
-import { setMode } from '../ui/modeSwitch.js';
+import { CONFIG } from '@shared/config.js';
+import { state } from '@shared/core/state.js';
+import { executeTeleport } from '@shared/teleport/execute.js';
+import { setMode } from '@shared/ui/modeSwitch.js';
 import { toggleMonitor } from '../ui/panels.js';
-import { resetCamera } from '../scene/setup.js';
+import { resetCamera, toggleTimeOfDay } from '@shared/scene/setup.js';
 
 // Method 2: keyboard only. No mouse, wheel, or touch input anywhere.
 const AIM_RATE = 1.6;     // rad/s
@@ -25,6 +25,7 @@ export function initKeyboardControls() {
       case 'KeyG': setMode('GROUND'); break;
       case 'KeyF': setMode('AIR'); break;
       case 'KeyR': resetCamera(); break;
+      case 'KeyN': toggleTimeOfDay(); break; // day / night (same town as Method 1)
       case 'KeyP': toggleMonitor(); break;
     }
   });

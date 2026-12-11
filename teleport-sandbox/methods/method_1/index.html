@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script type="importmap">{ "imports": { "@shared/": "../../shared/js/" } }</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3D UI Teleportation Sandbox</title>
@@ -19,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="../../shared/css/styles.css">
 </head>
 <body class="w-screen h-screen relative overflow-hidden select-none">
 
@@ -259,6 +260,6 @@ void triggerTeleport() {
 
     <!-- App entry (ES modules: serve over http, see README) -->
     <script type="module" src="js/main.js"></script>
-    <script src="../../shared/back-to-menu.js"></script>
+    <script src="../../shared/js/back-to-menu.js"></script>
 </body>
 </html>

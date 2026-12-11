@@ -1,7 +1,7 @@
-import { state } from '../core/state.js';
-import { executeTeleport } from '../teleport/execute.js';
-import { setMode } from '../ui/modeSwitch.js';
-import { CONFIG } from '../config.js';
+import { state } from '@shared/core/state.js';
+import { executeTeleport } from '@shared/teleport/execute.js';
+import { setMode } from '@shared/ui/modeSwitch.js';
+import { CONFIG } from '@shared/config.js';
 
 const $ = (id) => document.getElementById(id);
 

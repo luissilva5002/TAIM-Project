@@ -17,4 +17,3 @@ export function updateStatusBadge(text, classNames) {
   badge.textContent = text;
   badge.className = `px-3 py-1 rounded-md text-xs font-bold font-tech ${classNames}`;
 }
-

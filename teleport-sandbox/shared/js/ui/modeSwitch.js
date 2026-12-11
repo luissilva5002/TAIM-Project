@@ -2,12 +2,12 @@ import { state } from '../core/state.js';
 
 const $ = (id) => document.getElementById(id);
 
-const BADGE = 'px-2 py-0.5 rounded';
-const BTN_INACTIVE = `${BADGE} text-slate-500 bg-slate-800/60`;
+// Methods subscribe to update their own mode buttons/badges
+const listeners = [];
+export const onModeChange = (fn) => listeners.push(fn);
 
 const MODES = {
   GROUND: {
-    btnActive: `${BADGE} bg-cyan-500 text-slate-950`,
     hudText: 'GROUND ARC MODE',
     hudTextClass: 'font-tech text-lg font-bold text-cyan-300',
     icon: 'arrow-down-to-dot',
@@ -16,7 +16,6 @@ const MODES = {
     desc: 'Projects a dynamic parabolic trajectory curve to ground surfaces. Land safely on terrain or elevated platforms.',
   },
   AIR: {
-    btnActive: `${BADGE} bg-pink-600 text-white`,
     hudText: 'AIR FLIGHT MODE',
     hudTextClass: 'font-tech text-lg font-bold text-pink-400',
     icon: 'plane-takeoff',
@@ -30,8 +29,7 @@ export function setMode(newMode) {
   state.mode = newMode;
   const m = MODES[newMode];
 
-  $('mon-mode-ground').className = newMode === 'GROUND' ? m.btnActive : BTN_INACTIVE;
-  $('mon-mode-air').className = newMode === 'AIR' ? m.btnActive : BTN_INACTIVE;
+  listeners.forEach((fn) => fn(newMode));
 
   const hudText = $('hud-mode-text');
   hudText.textContent = m.hudText;

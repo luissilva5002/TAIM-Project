@@ -1,0 +1,14 @@
+/* Keyboard visualizer keycaps */
+.keycap {
+    min-width: 36px; height: 36px; padding: 0 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px;
+    color: #94a3b8; background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(0, 240, 255, 0.25); border-bottom-width: 3px; border-radius: 8px;
+    transition: transform 0.05s, background 0.05s, color 0.05s, box-shadow 0.05s;
+}
+.keycap-wide { width: 100%; letter-spacing: 0.15em; }
+.keycap.active {
+    color: #070b14; background: #00f0ff; border-color: #fff;
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.8); transform: translateY(2px);
+}

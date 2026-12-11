@@ -1,9 +1,9 @@
-import { CONFIG } from '../config.js';
-import { state } from '../core/state.js';
-import { executeTeleport } from '../teleport/execute.js';
-import { setMode } from '../ui/modeSwitch.js';
-import { syncDepthUI } from '../ui/hud.js';
-import { resetCamera, toggleTimeOfDay } from '../scene/setup.js';
+import { CONFIG } from '@shared/config.js';
+import { state } from '@shared/core/state.js';
+import { executeTeleport } from '@shared/teleport/execute.js';
+import { setMode } from '@shared/ui/modeSwitch.js';
+import { syncDepthUI } from '../ui/phoneSync.js';
+import { resetCamera, toggleTimeOfDay } from '@shared/scene/setup.js';
 
 const { min, max, keyStep } = CONFIG.depth;
 const clampDepth = (d) => Math.max(min, Math.min(max, d));

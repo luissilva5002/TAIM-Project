@@ -2,6 +2,9 @@ import { state, engine } from './state.js';
 import { updateTeleportTrajectory } from '../teleport/trajectory.js';
 import { updateAltitude } from '../ui/hud.js';
 
+// Methods register per-frame callbacks here (called with dt, before the camera is updated)
+export const frameHooks = [];
+
 let last = performance.now();
 let time = 0;
 
@@ -10,6 +13,7 @@ export function animate(now = performance.now()) {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
   time += dt;
+  frameHooks.forEach((fn) => fn(dt));
 
   const { camera, renderer, scene, groundReticle, airGhostSphere } = engine;
 
