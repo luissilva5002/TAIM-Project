@@ -39,6 +39,18 @@ export const CONFIG = {
     pitch: [-100, 0],
   },
 
+  // Goal markers, visited in order. Shared by every method, so same coordinates everywhere.
+  // Positions are on road centre lines (flat ground), x/z in metres. Start is (0, 15).
+  markers: {
+    radius: 4,           // landing circle radius
+    maxLandingHeight: 4, // camera must be this close to the ground (m) to count as landed
+    list: [
+      { x: 0, z: -25 },   // 1: road in front of the park
+      { x: 50, z: 25 },   // 2: east, along the z=25 road
+      { x: 75, z: -50 },  // 3: north-east, along the x=75 road
+    ],
+  },
+
   traffic: { carsPerRoad: 2, speedMin: 8, speedMax: 13, laneOffset: 2.2 },
 
   scene: {

@@ -3,6 +3,8 @@ import { state, engine } from '../core/state.js';
 import { createTown } from './environment.js';
 import { grassTexture, radialGlowTexture, withRepeat } from './textures.js';
 import { collide } from './registry.js';
+import { initMarkers } from './markers.js';
+import { initMinimap } from '../ui/minimap.js';
 
 // Day / night colour presets
 const LOOK = {
@@ -123,6 +125,8 @@ export function initScene(container) {
   addLights(scene);
   addGround(scene);
   createTown();
+  initMarkers();
+  initMinimap();
   scene.updateMatrixWorld(true);
   applyTimeOfDay('DAY');
 }
